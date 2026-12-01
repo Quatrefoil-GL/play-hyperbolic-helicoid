@@ -5,6 +5,10 @@ Live demo: http://repo.quamolit.org/play-hyperbolic-helicoid
 Video: https://www.bilibili.com/video/BV1qq4y1o7uK
 Inspired by https://www.youtube.com/watch?v=0e5vzTsLh2s
 
+### Calcit 0.53.0 使用说明
+
+请配对 Calcit 和 `@calcit/procs` 0.53.0，重新安装正式依赖并构建。旧状态在入口继续校验，nil、false 和 Unit 的默认值行为与热更新 HUD 保持；曲面参数及移动设备尚需进一步验收。
+
 ### Calcit 0.45.1 使用说明
 
 升级时同时使用正式 Calcit 和 `@calcit/procs` 0.45.1、Quatrefoil 0.3.9、Quaternion 0.2.27、Pointed Prompt 0.0.32 和 JS-FFI 0.2.24，重新安装依赖并构建。
