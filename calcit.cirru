@@ -241,7 +241,7 @@
                   raise "|Expected a state event list"
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :js-ffi :state)
+          :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :js-ffi :state) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-state-event)
             :code $ quote $ do
               app.main/dispatch! ([] :helicoid)
@@ -271,7 +271,7 @@
               , @*store
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :state)
+          :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (load-console-formatter!) (inject-tree-methods)
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
@@ -298,7 +298,7 @@
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (non-nil? build-errors) (hud! |error build-errors)
+            if (js-present? build-errors) (hud! |error build-errors)
               do (hud! |ok~ nil) (clear-cache!)
                 when (mobile?) (clear-control-loop!) (handle-control-events)
                 remove-watch! *store :changes
