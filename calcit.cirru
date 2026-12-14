@@ -26,7 +26,7 @@
                   point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
           :examples $ []
-          :schema $ quote $ Fn app.updater/HelicoidState (-> quatrefoil.schema/Component) (:features :io :js-ffi)
+          :schema $ quote $ Fn app.updater/HelicoidState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -43,19 +43,39 @@
           :code $ quote $ defcomp comp-helicoid (state)
             let
                 cursor app.updater/helicoid-cursor
+                state-props $ {}
+                  :speed $ :speed state
+                  :bend $ :bend state
+                  :radius $ :radius state
               group ({})
-                tube $ {} (:points-fn helicoid-fn) (:factor state) (:radius 0.2) (:tubular-segments 800) (:radial-segments 12)
+                tube $ {}
+                  :points-fn $ CurveFn :tube $ fn (t factor)
+                    hint-fn $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
+                    helicoid-fn t $ prop-to-state factor
+                  :factor state-props
+                  :radius 0.2
+                  :tubular-segments 800
+                  :radial-segments 12
                   :position $ [] 0 0 0
                   :material $ {} (:kind :mesh-standard) (:color 0xcccc77) (:opacity 1) (:transparent true)
-                tube $ {} (:points-fn helicoid-fn-2) (:factor state) (:radius 0.2) (:tubular-segments 400) (:radial-segments 12)
+                tube $ {}
+                  :points-fn $ CurveFn :tube $ fn (t factor)
+                    hint-fn $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
+                    helicoid-fn-2 t $ prop-to-state factor
+                  :factor state-props
+                  :radius 0.2
+                  :tubular-segments 400
+                  :radial-segments 12
                   :position $ [] 0 0 0
                   :material $ {} (:kind :mesh-standard) (:color 0xcccc77) (:opacity 1) (:transparent true)
                 parametric $ {}
-                  :func $ fn (u v data)
-                    hint-fn $ Fn Number Number (Option app.updater/HelicoidState)
-                      -> $ Tuple Number Number Number Number
-                    surface-fn u v $ .unwrap data
-                  :data state
+                  :func $ CurveFn :parametric $ fn (u v data)
+                    hint-fn $ Fn Number Number (Option quatrefoil.schema/PropValue)
+                      -> $ List Number
+                    surface-fn u v $ match data
+                      (:some factor) (prop-to-state factor)
+                      (:none) app.updater/default-state
+                  :data state-props
                   :slices 100
                   :stacks 100
                   :position $ [] 0 0 0
@@ -69,10 +89,10 @@
                     :bound $ [] 0 100
                     :color 0xffffdd
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/HelicoidState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :speed v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {} (:speed v1)
+                      :bend $ :bend state
+                      :radius $ :radius state
                 comp-value
                   {} (:speed 0.01) (:show-text? true) (:label |bend)
                     :value $ :bend state
@@ -80,10 +100,11 @@
                     :bound $ [] 0 10
                     :color 0xaaaaff
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/HelicoidState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :bend v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {}
+                      :speed $ :speed state
+                      :bend v1
+                      :radius $ :radius state
                 comp-value
                   {} (:speed 0.4) (:show-text? true) (:label |radius)
                     :value $ :radius state
@@ -91,12 +112,13 @@
                     :bound $ [] 1 60
                     :color 0xaa7777
                   fn (v1 d!)
-                    hint-fn $ Fn Number
-                      Fn (List Tag) app.updater/HelicoidState $ -> Unit
-                      -> Unit
-                    d! cursor $ &struct:assoc state :radius v1
+                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    d! cursor $ {}
+                      :speed $ :speed state
+                      :bend $ :bend state
+                      :radius v1
           :examples $ []
-          :schema $ quote $ Fn app.updater/HelicoidState (-> quatrefoil.schema/Component) (:features :io :js-ffi)
+          :schema $ quote $ Fn app.updater/HelicoidState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
         'helicoid-fn $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn helicoid-fn (t state)
             let
@@ -111,8 +133,7 @@
                 * r (sin angle) (sin rot-angle)
           :examples $ []
           :schema $ quote $ Fn Number app.updater/HelicoidState
-            -> $ Tuple Number Number Number Number
-            :features :io
+            -> $ List Number
         'helicoid-fn-2 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn helicoid-fn-2 (t state)
             let
@@ -127,8 +148,7 @@
                 * r (sin angle) (sin rot-angle)
           :examples $ []
           :schema $ quote $ Fn Number app.updater/HelicoidState
-            -> $ Tuple Number Number Number Number
-            :features :io
+            -> $ List Number
         'math-asin $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn math-asin (x)
             as-number $ js/Math.asin x
@@ -139,6 +159,33 @@
             as-number $ js/Math.tan x
           :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
+        'prop-to-state $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn prop-to-state (prop)
+            match prop
+              (Map fields)
+                let
+                    speed $ match (get fields :speed)
+                      (:some v)
+                        match v
+                          (Number n) n
+                          _ $ :speed app.updater/default-state
+                      (:none) (:speed app.updater/default-state)
+                    bend $ match (get fields :bend)
+                      (:some v)
+                        match v
+                          (Number n) n
+                          _ $ :bend app.updater/default-state
+                      (:none) (:bend app.updater/default-state)
+                    radius $ match (get fields :radius)
+                      (:some v)
+                        match v
+                          (Number n) n
+                          _ $ :radius app.updater/default-state
+                      (:none) (:radius app.updater/default-state)
+                  app.updater/HelicoidState :speed speed :bend bend :radius radius
+              _ app.updater/default-state
+          :examples $ []
+          :schema $ quote $ Fn quatrefoil.schema/PropValue (-> app.updater/HelicoidState)
         'quaternion-position $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn quaternion-position (value)
             match value $
@@ -146,7 +193,7 @@
               [] x y z s
           :examples $ []
           :schema $ quote $ Fn quaternion.core/Quaternion
-            -> $ Tuple Number Number Number Number
+            -> $ List Number
         'rotate-wave $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn rotate-wave (dx bend v)
             let[] (x y z) v $ let
@@ -155,13 +202,16 @@
                 half-angle $ * 0.5 angle
                 q2 $ quaternion (cos half-angle) (sin half-angle) 0 0
                 ret $ &q*
-                  &q* (q-inverse q2) q1
+                  &q*
+                    quaternion (cos half-angle)
+                      - 0 $ sin half-angle
+                      , 0 0
+                    , q1
                   , q2
               quaternion-position ret
           :examples $ []
           :schema $ quote $ Fn Number Number (Tuple Number Number Number)
-            -> $ Tuple Number Number Number Number
-            :features :io
+            -> $ List Number
           :tests $ [] $ %{} 'TestEntry (:name |identity-rotation)
             :code $ quote $ do
               assert= ([] 1 2 3 0)
@@ -201,8 +251,7 @@
                 * dx $ sin rot-angle
           :examples $ []
           :schema $ quote $ Fn Number Number app.updater/HelicoidState
-            -> $ Tuple Number Number Number Number
-            :features :io
+            -> $ List Number
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.helicoid
           :require
@@ -210,6 +259,7 @@
             quatrefoil.core :refer $ defcomp
             quatrefoil.comp.control :refer $ comp-value
             quaternion.core :refer $ &q* q-inverse quaternion
+            quatrefoil.schema :refer $ CurveFn
     'app.main $ %{} 'FileEntry
       :defs $ {}
         '*store $ %{} 'CodeEntry (:doc |)
@@ -263,23 +313,24 @@
         'dispatch-state! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch-state! (cursor raw)
             reset! *store $ if (= cursor app.updater/helicoid-cursor)
-              if
-                or (nil? raw)
-                  and (bool? raw) (not raw)
-                  = :unit $ type-of raw
-                , app.updater/default-state $ app.updater/read-state $ decode-map-as raw app.updater/HelicoidPayload
+              match (try-decode-map-as raw app.updater/HelicoidPayload)
+                (:ok decoded) (app.updater/read-state decoded)
+                (:err _err) app.updater/default-state
               , @*store
             , &unit
           :examples $ []
           :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (calcit.js/load-console-formatter!) (inject-tree-methods)
+          :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
+            (js-cast inject_tree_methods (Fn (-> Unit)))
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
               :position $ [] 0 0 8
               :aspect $ / (viewport-width) (viewport-height)
             let
-                canvas-el $ .unwrap $ query-selector |canvas
-              init-renderer! canvas-el $ {} $ :background 0x110022
+                canvas-el $ js/document.querySelector |canvas
+              if (js-present? canvas-el)
+                init-renderer! canvas-el $ {} $ :background 0x110022
+                , &unit
             render-app!
             add-watch! *store :changes $ fn (store prev) (render-app!)
             calcit.js/set! js/window.onkeydown handle-key-event
@@ -298,14 +349,16 @@
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-present? build-errors) (hud! |error build-errors)
-              do (hud! |ok~ nil) (clear-cache!)
-                when (mobile?) (clear-control-loop!) (handle-control-events)
-                remove-watch! *store :changes
-                add-watch! *store :changes $ fn (store prev) (render-app!)
-                render-app!
-                calcit.js/set! js/window.onkeydown handle-key-event
-                println |Code-updated.
+            let
+                hud-fn $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
+              if (js-present? build-errors) (hud-fn |error build-errors)
+                do (hud-fn |ok~ nil) (clear-cache!)
+                  when (mobile?) (clear-control-loop!) (handle-control-events)
+                  remove-watch! *store :changes
+                  add-watch! *store :changes $ fn (store prev) (render-app!)
+                  render-app!
+                  calcit.js/set! js/window.onkeydown handle-key-event
+                  println |Code-updated.
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -317,7 +370,6 @@
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.main
           :require
-            |@quatrefoil/utils :refer $ inject-tree-methods
             quatrefoil.core :refer $ render-canvas! *global-tree init-controls! clear-cache! init-renderer! handle-key-event handle-control-events
             app.comp.container :refer $ comp-container
             |three :as THREE
@@ -327,6 +379,7 @@
             |./calcit.build-errors :default build-errors
             quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
             js-ffi.browser :refer $ viewport-width viewport-height query-selector
+            |@quatrefoil/utils :refer $ inject_tree_methods
     'app.updater $ %{} 'FileEntry
       :defs $ {}
         'HelicoidPayload $ %{} 'CodeEntry
