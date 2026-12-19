@@ -50,7 +50,7 @@
               group ({})
                 tube $ {}
                   :points-fn $ CurveFn :tube $ fn (t factor)
-                    hint-fn $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
+                    fn-type $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
                     helicoid-fn t $ prop-to-state factor
                   :factor state-props
                   :radius 0.2
@@ -60,7 +60,7 @@
                   :material $ {} (:kind :mesh-standard) (:color 0xcccc77) (:opacity 1) (:transparent true)
                 tube $ {}
                   :points-fn $ CurveFn :tube $ fn (t factor)
-                    hint-fn $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
+                    fn-type $ Fn Number quatrefoil.schema/PropValue $ -> (List Number)
                     helicoid-fn-2 t $ prop-to-state factor
                   :factor state-props
                   :radius 0.2
@@ -70,7 +70,7 @@
                   :material $ {} (:kind :mesh-standard) (:color 0xcccc77) (:opacity 1) (:transparent true)
                 parametric $ {}
                   :func $ CurveFn :parametric $ fn (u v data)
-                    hint-fn $ Fn Number Number (Option quatrefoil.schema/PropValue)
+                    fn-type $ Fn Number Number (Option quatrefoil.schema/PropValue)
                       -> $ List Number
                     surface-fn u v $ match data
                       (:some factor) (prop-to-state factor)
@@ -89,7 +89,7 @@
                     :bound $ [] 0 100
                     :color 0xffffdd
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {} (:speed v1)
                       :bend $ :bend state
                       :radius $ :radius state
@@ -100,7 +100,7 @@
                     :bound $ [] 0 10
                     :color 0xaaaaff
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {}
                       :speed $ :speed state
                       :bend v1
@@ -112,7 +112,7 @@
                     :bound $ [] 1 60
                     :color 0xaa7777
                   fn (v1 d!)
-                    hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                     d! cursor $ {}
                       :speed $ :speed state
                       :bend $ :bend state
@@ -291,7 +291,7 @@
                   raise "|Expected a state event list"
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :js-ffi :state) (:open :decode)
+          :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :io :js-ffi :state) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-state-event)
             :code $ quote $ do
               app.main/dispatch! ([] :helicoid)
@@ -303,7 +303,7 @@
               assert= app.updater/default-state @app.main/*store
               app.main/dispatch! :states $ [] ([] :helicoid) (app.updater/HelicoidState :speed 9 :bend 2 :radius 8)
               assert= 9 $ :speed @app.main/*store
-              app.main/dispatch! :states $ [] ([] :helicoid) nil
+              app.main/dispatch! :states $ [] ([] :helicoid) None
               assert= app.updater/default-state @app.main/*store
               app.main/dispatch! ([] :helicoid)
                 {} (:speed 12) (:bend 2) (:radius 8)
@@ -317,9 +317,12 @@
                 (:ok decoded) (app.updater/read-state decoded)
                 (:err _err) app.updater/default-state
               , @*store
+            when
+              = (&get-calcit-backend) :js
+              render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :state) (:open :decode)
+          :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :io :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             (js-cast inject_tree_methods (Fn (-> Unit)))
@@ -332,7 +335,6 @@
                 init-renderer! canvas-el $ {} $ :background 0x110022
                 , &unit
             render-app!
-            add-watch! *store :changes $ fn (store prev) (render-app!)
             calcit.js/set! js/window.onkeydown handle-key-event
             render-control!
             handle-control-events
@@ -354,8 +356,6 @@
               if (js-present? build-errors) (hud-fn |error build-errors)
                 do (hud-fn |ok~ nil) (clear-cache!)
                   when (mobile?) (clear-control-loop!) (handle-control-events)
-                  remove-watch! *store :changes
-                  add-watch! *store :changes $ fn (store prev) (render-app!)
                   render-app!
                   calcit.js/set! js/window.onkeydown handle-key-event
                   println |Code-updated.
