@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :native) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :native) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |touch-control/ |pointed-prompt/ |quatrefoil/ |quaternion/ |js-ffi/
-      :type-slots $ {}
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (store)
             let
                 scaled 0.02
@@ -25,21 +23,18 @@
                     :position $ [] 20 40 50
                   point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
-          :examples $ []
           :schema $ quote $ Fn app.updater/HelicoidState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            quatrefoil.alias :refer $ group box sphere point-light ambient-light scene text
-            quatrefoil.core :refer $ defcomp
-            app.comp.helicoid :refer $ comp-helicoid
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          quatrefoil.alias :refer $ group box sphere point-light ambient-light scene text
+          quatrefoil.core :refer $ defcomp
+          app.comp.helicoid :refer $ comp-helicoid
     'app.comp.helicoid $ %{} 'FileEntry
       :defs $ {}
-        'as-number $ %{} 'CodeEntry (:doc |)
+        'as-number $ %{} 'CodeEntry
           :code $ quote $ defn as-number (value) (decode-map-as value 'Number)
-          :examples $ []
           :schema $ quote $ Fn Raw (-> Number) (:generics Raw)
-        'comp-helicoid $ %{} 'CodeEntry (:doc |)
+        'comp-helicoid $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-helicoid (state)
             let
                 cursor app.updater/helicoid-cursor
@@ -117,9 +112,8 @@
                       :speed $ :speed state
                       :bend $ :bend state
                       :radius v1
-          :examples $ []
           :schema $ quote $ Fn app.updater/HelicoidState (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'helicoid-fn $ %{} 'CodeEntry (:doc |)
+        'helicoid-fn $ %{} 'CodeEntry
           :code $ quote $ defn helicoid-fn (t state)
             let
                 r $ :radius state
@@ -131,10 +125,9 @@
                 * r (sin angle) (cos rot-angle)
                 * r $ cos angle
                 * r (sin angle) (sin rot-angle)
-          :examples $ []
           :schema $ quote $ Fn Number app.updater/HelicoidState
             -> $ List Number
-        'helicoid-fn-2 $ %{} 'CodeEntry (:doc |)
+        'helicoid-fn-2 $ %{} 'CodeEntry
           :code $ quote $ defn helicoid-fn-2 (t state)
             let
                 r $ :radius state
@@ -146,20 +139,17 @@
                 * r (sin angle) (cos rot-angle)
                 * r $ cos angle
                 * r (sin angle) (sin rot-angle)
-          :examples $ []
           :schema $ quote $ Fn Number app.updater/HelicoidState
             -> $ List Number
-        'math-asin $ %{} 'CodeEntry (:doc |)
+        'math-asin $ %{} 'CodeEntry
           :code $ quote $ defn math-asin (x)
             as-number $ js/Math.asin x
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-        'math-tan $ %{} 'CodeEntry (:doc |)
+        'math-tan $ %{} 'CodeEntry
           :code $ quote $ defn math-tan (x)
             as-number $ js/Math.tan x
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-        'prop-to-state $ %{} 'CodeEntry (:doc |)
+        'prop-to-state $ %{} 'CodeEntry
           :code $ quote $ defn prop-to-state (prop)
             match prop
               (Map fields)
@@ -184,17 +174,15 @@
                       (:none) (:radius app.updater/default-state)
                   app.updater/HelicoidState :speed speed :bend bend :radius radius
               _ app.updater/default-state
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/PropValue (-> app.updater/HelicoidState)
-        'quaternion-position $ %{} 'CodeEntry (:doc |)
+        'quaternion-position $ %{} 'CodeEntry
           :code $ quote $ defn quaternion-position (value)
             match value $
               :quaternion s x y z
               [] x y z s
-          :examples $ []
           :schema $ quote $ Fn quaternion.core/Quaternion
             -> $ List Number
-        'rotate-wave $ %{} 'CodeEntry (:doc |)
+        'rotate-wave $ %{} 'CodeEntry
           :code $ quote $ defn rotate-wave (dx bend v)
             let[] (x y z) v $ let
                 q1 $ quaternion 0 x y z
@@ -209,7 +197,6 @@
                     , q1
                   , q2
               quaternion-position ret
-          :examples $ []
           :schema $ quote $ Fn Number Number (Tuple Number Number Number)
             -> $ List Number
           :tests $ [] $ %{} 'TestEntry (:name |identity-rotation)
@@ -219,14 +206,13 @@
               assert= ([] 1 2 3 0)
                 rotate-wave 0 2 $ [] 1 2 3
             :tags $ #{} :geometry
-        'squeezing-01 $ %{} 'CodeEntry (:doc |)
+        'squeezing-01 $ %{} 'CodeEntry
           :code $ quote $ defn squeezing-01 (t0)
             + 0.5 $ /
               math-asin $ - (* 2 t0) 1
               , &PI
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'surface-fn $ %{} 'CodeEntry (:doc |)
+        'surface-fn $ %{} 'CodeEntry
           :code $ quote $ defn surface-fn (t d state)
             let
                 r $ :radius state
@@ -249,31 +235,27 @@
                 * dx $ cos rot-angle
                 - r dy
                 * dx $ sin rot-angle
-          :examples $ []
           :schema $ quote $ Fn Number Number app.updater/HelicoidState
             -> $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.helicoid
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube point-light parametric
-            quatrefoil.core :refer $ defcomp
-            quatrefoil.comp.control :refer $ comp-value
-            quaternion.core :refer $ &q* q-inverse quaternion
-            quatrefoil.schema :refer $ CurveFn
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.helicoid $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube point-light parametric
+          quatrefoil.core :refer $ defcomp
+          quatrefoil.comp.control :refer $ comp-value
+          quaternion.core :refer $ &q* q-inverse quaternion
+          quatrefoil.schema :refer $ CurveFn
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store app.updater/default-state
-          :examples $ []
           :schema $ quote $ Ref app.updater/HelicoidState
-        'MobileDetectHost $ %{} 'CodeEntry (:doc |)
+        'MobileDetectHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MobileDetectHost
             .mobile? $ Fn app.main/MobileDetectHost $ -> (JsNullish String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :mobile? |mobile
           :schema $ quote Trait
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op op-data)
             if (list? op)
               dispatch-state!
@@ -290,7 +272,6 @@
                     dispatch-state! cursor raw
                   raise "|Expected a state event list"
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :io :js-ffi :state) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |legacy-state-event)
             :code $ quote $ do
@@ -310,7 +291,7 @@
               app.main/dispatch! :states $ [] ([] :helicoid) &unit
               assert= app.updater/default-state @app.main/*store
             :tags $ #{} :state
-        'dispatch-state! $ %{} 'CodeEntry (:doc |)
+        'dispatch-state! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-state! (cursor raw)
             reset! *store $ if (= cursor app.updater/helicoid-cursor)
               match (try-decode-map-as raw app.updater/HelicoidPayload)
@@ -321,9 +302,8 @@
               = (&get-calcit-backend) :js
               render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (List Tag) Raw (-> Unit) (:generics Raw) (:features :io :state) (:open :decode)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             (js-cast inject_tree_methods (Fn (-> Unit)))
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
@@ -340,16 +320,14 @@
             handle-control-events
             init-controls!
             println |App-started!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mobile? $ %{} 'CodeEntry (:doc |)
+        'mobile? $ %{} 'CodeEntry
           :code $ quote $ defn mobile? ()
             let
                 detector $ js-cast (calcit.js/new mobile-detect js/window.navigator.userAgent) 'app.main/MobileDetectHost
               js-present? $ detector .mobile?
-          :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 hud-fn $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
@@ -360,46 +338,39 @@
                   calcit.js/set! js/window.onkeydown handle-key-event
                   println |Code-updated.
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! () (; println "|Render app:")
             render-canvas! (comp-container @*store) dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            quatrefoil.core :refer $ render-canvas! *global-tree init-controls! clear-cache! init-renderer! handle-key-event handle-control-events
-            app.comp.container :refer $ comp-container
-            |three :as THREE
-            touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
-            |mobile-detect :default mobile-detect
-            |bottom-tip :default hud!
-            |./calcit.build-errors :default build-errors
-            quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
-            js-ffi.browser :refer $ viewport-width viewport-height query-selector
-            |@quatrefoil/utils :refer $ inject_tree_methods
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          quatrefoil.core :refer $ render-canvas! *global-tree init-controls! clear-cache! init-renderer! handle-key-event handle-control-events
+          app.comp.container :refer $ comp-container
+          |three :as THREE
+          touch-control.core :refer $ render-control! control-states start-control-loop! clear-control-loop!
+          |mobile-detect :default mobile-detect
+          |bottom-tip :default hud!
+          |./calcit.build-errors :default build-errors
+          quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
+          js-ffi.browser :refer $ viewport-width viewport-height query-selector
+          |@quatrefoil/utils :refer $ inject_tree_methods
     'app.updater $ %{} 'FileEntry
       :defs $ {}
         'HelicoidPayload $ %{} 'CodeEntry
           :doc "|State from current controls or the previous numeric Map representation."
           :code $ quote $ defunion HelicoidPayload HelicoidState (Map Tag Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'HelicoidState $ %{} 'CodeEntry (:doc |)
+        'HelicoidState $ %{} 'CodeEntry
           :code $ quote $ defstruct HelicoidState (:speed Number) (:bend Number) (:radius Number)
-          :examples $ []
           :schema $ quote StructDef
-        'default-state $ %{} 'CodeEntry (:doc |)
+        'default-state $ %{} 'CodeEntry
           :code $ quote $ def default-state (HelicoidState :speed 48 :bend 0 :radius 20)
-          :examples $ []
           :schema $ quote HelicoidState
-        'helicoid-cursor $ %{} 'CodeEntry (:doc |)
+        'helicoid-cursor $ %{} 'CodeEntry
           :code $ quote $ def helicoid-cursor ([] :helicoid)
-          :examples $ []
           :schema $ quote $ List Tag
-        'read-state $ %{} 'CodeEntry (:doc |)
+        'read-state $ %{} 'CodeEntry
           :code $ quote $ defn read-state (state)
             match state
               (Map fields)
@@ -409,7 +380,6 @@
                     .unwrap $ get fields :bend
                     , :radius $ .unwrap $ get fields :radius
               (HelicoidState checked) checked
-          :examples $ []
           :schema $ quote $ Fn HelicoidPayload (-> HelicoidState)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
